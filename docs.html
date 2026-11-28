@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>MaxPlay Documentation & Features Guide — Official Specification</title>
+  
+  <!-- SEO Metadata -->
+  <meta name="description" content="Comprehensive technical documentation, architecture specifications, multi-audio engine guide, and offline storage protocol for MaxPlay Android App v2.6.0.">
+  <meta name="keywords" content="MaxPlay Documentation, MaxPlay Features, MaxPlay HLS, MaxPlay Multi Audio, Android OTT Architecture, SAN Team's">
+  <meta name="author" content="SAN Team's">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://santeam-55.github.io/MaxPlay-official/docs.html">
+  <meta name="google-site-verification" content="GOOGLE_SEARCH_CONSOLE_VERIFICATION_TOKEN">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MaxPlay Documentation & Features Guide — Official Specification">
+  <meta property="og:description" content="Explore the internal streaming architecture, dual-server redundancy, multi-audio studio master dubbing, and installation protocols of MaxPlay.">
+  <meta property="og:image" content="assets/app-logo.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/app-logo.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Documentation Page Specific Layout */
+    .docs-hero {
+      padding: 130px 0 50px;
+      border-bottom: 1px solid var(--border-light);
+      background: radial-gradient(circle at 50% 0%, rgba(106, 17, 203, 0.15) 0%, transparent 70%);
+    }
+    .docs-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(181, 23, 255, 0.12);
+      border: 1px solid rgba(181, 23, 255, 0.3);
+      color: #D8B4FE;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .docs-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 0.8rem;
+    }
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 3.5rem;
+      padding: 3rem 0 6rem;
+      align-items: start;
+    }
+    .docs-sidebar {
+      position: sticky;
+      top: 100px;
+      background: rgba(16, 16, 27, 0.7);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .docs-nav-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.8rem;
+    }
+    .docs-nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .docs-nav-link {
+      display: block;
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .docs-nav-link:hover, .docs-nav-link.active {
+      background: rgba(181, 23, 255, 0.15);
+      color: #FFF;
+      border-left: 2px solid #B517FF;
+    }
+    .docs-section {
+      margin-bottom: 4rem;
+      scroll-margin-top: 110px;
+    }
+    .docs-section h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .docs-section h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #E2E8F0;
+      margin: 1.8rem 0 0.8rem;
+    }
+    .docs-section p {
+      color: #9FA4BC;
+      line-height: 1.8;
+      font-size: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .docs-card {
+      background: rgba(18, 18, 30, 0.7);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.8rem;
+      margin: 1.5rem 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .docs-callout {
+      border-left: 4px solid #B517FF;
+      background: rgba(181, 23, 255, 0.08);
+      padding: 1.2rem 1.4rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1.5rem 0;
+    }
+    .code-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #00F2FE;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    @media (max-width: 900px) {
+      .docs-layout {
+        grid-template-columns: 1fr;
+      }
+      .docs-sidebar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header scrolled">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand-link" aria-label="MaxPlay Home">
+        <img src="assets/logo.png" alt="MaxPlay Logo" class="brand-logo-img">
+        <span class="brand-title">MaxPlay</span>
+        <span class="brand-badge">Docs</span>
+      </a>
+
+      <nav aria-label="Documentation Navigation">
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="features.html" class="nav-link">Features</a></li>
+          <li><a href="docs.html" class="nav-link active">Docs</a></li>
+          <li><a href="install.html" class="nav-link">Installation</a></li>
+          <li><a href="faq.html" class="nav-link">FAQ</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="#" class="nav-link" data-modal-trigger="support">Support</a></li>
+          <li class="mobile-nav-cta">
+            <a href="https://www.mediafire.com/file/lcd98exxoirevkv/MaxPlay(v2.6.0).apk?dkey=t3gw034xfng&r=1314" class="btn btn-primary js-download-apk" style="width: 100%; justify-content: center;">
+              <span>Download APK</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://www.mediafire.com/file/lcd98exxoirevkv/MaxPlay(v2.6.0).apk?dkey=t3gw034xfng&r=1314" class="btn btn-primary js-download-apk" aria-label="Download Official APK">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download APK</span>
+        </a>
+        <button class="mobile-toggle" aria-label="Toggle navigation menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Docs Hero -->
+  <section class="docs-hero">
+    <div class="container">
+      <div class="docs-badge">Official Architecture & Features Reference</div>
+      <h1 class="docs-title">MaxPlay Technical Specifications</h1>
+      <p style="color: #9FA4BC; font-size: 1.15rem; max-width: 720px; line-height: 1.7;">
+        Deep dive into the media streaming engines, multi-language dubbing matrix, dual-server fallback algorithms, and privacy standards powering MaxPlay v2.6.0.
+      </p>
+    </div>
+  </section>
+
+  <!-- Docs Main Content -->
+  <main class="container docs-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="docs-sidebar">
+      <div class="docs-nav-title">Architecture</div>
+      <ul class="docs-nav-list">
+        <li><a href="#overview" class="docs-nav-link">Overview & Vision</a></li>
+        <li><a href="#player-engine" class="docs-nav-link">Player Engine</a></li>
+        <li><a href="#dual-server" class="docs-nav-link">Dual-Server Fallback</a></li>
+        <li><a href="#multi-audio" class="docs-nav-link">Multi-Audio Matrix</a></li>
+        <li><a href="#offline-vault" class="docs-nav-link">Offline Vault</a></li>
+        <li><a href="#privacy" class="docs-nav-link">Privacy & Security</a></li>
+        <li><a href="#sideloading" class="docs-nav-link">Installation Guide</a></li>
+        <li><a href="#changelog" class="docs-nav-link">Changelog v2.6.0</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Articles -->
+    <div class="docs-content">
+      
+      <!-- Section 1: Overview -->
+      <section class="docs-section" id="overview">
+        <h2>1. Overview & Brand Vision</h2>
+        <p>
+          <strong>MaxPlay</strong> is a modern Android entertainment platform engineered to solve the common frustrations of fragmented streaming: sluggish startup buffering, broken links, lack of multi-language regional dubs, and mandatory expensive subscriptions.
+        </p>
+        <p>
+          With version 2.6.0, MaxPlay introduces the <em>New Era Architecture</em> — combining high-efficiency HLS media segment demuxing, seamless audio track swapping, and automatic dual-server failover.
+        </p>
+        <div class="docs-callout">
+          <strong>Official Philosophy:</strong> Zero paywalls, zero invasive trackers, and pure hardware-accelerated playback on Android devices.
+        </div>
+      </section>
+
+      <!-- Section 2: Player Engine -->
+      <section class="docs-section" id="player-engine">
+        <h2>2. Cinematic Player Engine</h2>
+        <p>
+          At the core of MaxPlay is a custom video playback pipeline featuring custom ExoPlayer/WebView demuxers optimized for low-latency HLS stream parsing.
+        </p>
+        <div class="docs-card">
+          <h3 style="margin-top: 0;">Key Player Capabilities</h3>
+          <ul style="color: #9FA4BC; padding-left: 1.5rem; line-height: 1.8;">
+            <li><strong>Chained 10s Seek Jump:</strong> Fast forward or rewind in responsive 10-second increments with instant timestamp synchronization and zero audio drift.</li>
+            <li><strong>Picture-in-Picture (PiP):</strong> Continue watching movies and anime while multitasking or navigating between other applications.</li>
+            <li><strong>Dynamic Action Dock:</strong> Floating glassmorphic bottom pill dock providing instant access to Audio Drawers, Quality Pickers, Server Toggles, and Episodes.</li>
+            <li><strong>Adaptive Bitrate Streaming:</strong> Dynamic resolution stepping between 1080P Full HD, 720P HD, 480P Standard, and 360P Mobile.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 3: Dual Server -->
+      <section class="docs-section" id="dual-server">
+        <h2>3. Dual-Engine Streaming Infrastructure</h2>
+        <p>
+          Media redundancy is critical for long-running series and popular seasonal releases. MaxPlay integrates two independent backend streaming engines:
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+          <div class="docs-card" style="margin: 0; border-color: rgba(181, 23, 255, 0.4);">
+            <div style="font-size: 1.3rem; margin-bottom: 0.5rem;">⚡ Server 1 (Primary High-Throughput Node)</div>
+            <p style="font-size: 0.9rem; margin-bottom: 0;">Ultra-fast raw m3u8 playlist streaming directly mapped to high-speed media origins with minimal latency.</p>
+          </div>
+          <div class="docs-card" style="margin: 0; border-color: rgba(0, 242, 254, 0.4);">
+            <div style="font-size: 1.3rem; margin-bottom: 0.5rem;">🛡️ Server 2 (High-Capacity Backup Node)</div>
+            <p style="font-size: 0.9rem; margin-bottom: 0;">High-capacity worldwide CDN with multi-language audio track options and automatic fallback routing.</p>
+          </div>
+        </div>
+        <p>
+          If Server 1 encounters network congestion, throttling, or source unavailability, the player executes an automatic fallback switchover to Server 2 without stopping playback.
+        </p>
+      </section>
+
+      <!-- Section 4: Multi-Audio -->
+      <section class="docs-section" id="multi-audio">
+        <h2>4. Multi-Audio Language Matrix</h2>
+        <p>
+          MaxPlay is designed from the ground up for multicultural and regional entertainment enthusiasts. Unlike platforms that lock foreign-language dubs behind regional geo-blocks, MaxPlay offers seamless in-stream audio switching.
+        </p>
+        <div class="docs-card">
+          <h3 style="margin-top: 0;">Supported Audio Streams</h3>
+          <p>Users can switch between the following audio feeds inside supported titles:</p>
+          <ul style="color: #9FA4BC; padding-left: 1.5rem; line-height: 1.8;">
+            <li><strong>Hindi Dub:</strong> Studio Master 5.1 Stereo dubbed tracks for popular anime and blockbusters.</li>
+            <li><strong>Original Japanese:</strong> Master JP voice actor feeds with high-fidelity clarity.</li>
+            <li><strong>English Dub:</strong> Clear studio localization cast tracks.</li>
+            <li><strong>Regional Dubs:</strong> Tamil, Telugu, and Kannada audio options for supported Indian releases.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 5: Offline Vault -->
+      <section class="docs-section" id="offline-vault">
+        <h2>5. Intelligent Offline Vault</h2>
+        <p>
+          The Offline Download Manager enables uninterrupted entertainment during travel or low-connectivity situations:
+        </p>
+        <ul style="color: #9FA4BC; padding-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Multi-Resolution Selection:</strong> Choose exact resolutions (1080P, 720P, 480P, 360P) to match your device storage.</li>
+          <li><strong>Checkpoint Resuming:</strong> Interrupted downloads automatically resume from the last saved byte chunk.</li>
+          <li><strong>Inbuilt Offline Player:</strong> Watch downloaded content with complete subtitle and audio track preservation.</li>
+        </ul>
+      </section>
+
+      <!-- Section 6: Privacy -->
+      <section class="docs-section" id="privacy">
+        <h2>6. Privacy & Security Architecture</h2>
+        <p>
+          MaxPlay is committed to preserving user digital freedom and privacy:
+        </p>
+        <div class="docs-callout">
+          <strong>Zero Telemetry Guarantee:</strong> No background location tracking, no advertising identifier beacons, and no selling of user watch habits.
+        </div>
+        <p>
+          All watch history, resume timestamps, and favorite lists are stored strictly on-device in secure local storage sandboxes.
+        </p>
+      </section>
+
+      <!-- Section 7: Sideloading -->
+      <section class="docs-section" id="sideloading">
+        <h2>7. Android Sideloading & Installation Protocol</h2>
+        <p>
+          Because MaxPlay is distributed directly as an official standalone APK package, standard Android sideloading permissions apply:
+        </p>
+        <ol style="color: #9FA4BC; padding-left: 1.5rem; line-height: 2;">
+          <li>Download the official APK package (<span class="code-pill">MaxPlay(v2.6.0).apk</span>).</li>
+          <li>Open your Android Downloads folder or tap the completed download notification.</li>
+          <li>If Android displays an installation warning ("Install unknown apps"), allow permission for your browser or file manager.</li>
+          <li>Tap "Install" and launch MaxPlay from your app drawer.</li>
+        </ol>
+      </section>
+
+      <!-- Section 8: Changelog -->
+      <section class="docs-section" id="changelog">
+        <h2>8. Release Notes — Version 2.6.0</h2>
+        <div class="docs-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span style="font-weight: 800; font-size: 1.1rem; color: #FFF;">Version 2.6.0 (Official New Era Release)</span>
+            <span style="font-size: 0.8rem; color: #34D399; font-weight: 700;">LATEST STABLE</span>
+          </div>
+          <ul style="color: #9FA4BC; padding-left: 1.5rem; line-height: 1.8;">
+            <li>Production integration of dual-engine streaming architecture with seamless automatic failover.</li>
+            <li>Dynamic server filtering based on upload engine configuration.</li>
+            <li>Chained 10-second seek jump latency fix (zero timestamp drift).</li>
+            <li>Resolution of runtime Temporal Dead Zone (TDZ) initialization bugs on detail screen.</li>
+            <li>Brand-new official download website with live support desk integration.</li>
+          </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+          <a href="https://www.mediafire.com/file/lcd98exxoirevkv/MaxPlay(v2.6.0).apk?dkey=t3gw034xfng&r=1314" class="btn btn-primary btn-large js-download-apk" style="display: inline-flex;">
+            <span>Download Official MaxPlay APK (v2.6.0)</span>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/logo.png" alt="MaxPlay Logo">
+            <span>MaxPlay</span>
+          </div>
+          <p class="footer-tagline">This is the New Era MaxPlay.</p>
+          <p style="font-size: 0.8rem; color: #626782; margin-top: 0.5rem;">Crafted with pride by <strong>SAN Team's</strong>.</p>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="install.html">Installation Guide</a></li>
+            <li><a href="faq.html">FAQ Center</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Documentation</h4>
+          <ul class="footer-links">
+            <li><a href="docs.html">System Architecture</a></li>
+            <li><a href="changelog.html">Release Notes</a></li>
+            <li><a href="about.html">About SAN Team's</a></li>
+            <li><a href="#" data-modal-trigger="support">Help Desk & Complaints</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Legal & Security</h4>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="https://github.com/SANteam-55/MaxPlay-official" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 MaxPlay. Maintained by <strong>SAN Team's</strong>. All rights reserved.</p>
+        <p>Official Android Application Distribution</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Support Launcher -->
+  <a href="#" class="floating-support-btn" data-modal-trigger="support" aria-label="Open Support & Complaint Desk">
+    <svg class="support-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span>Help & Support</span>
+    <span class="support-live-dot"></span>
+  </a>
+
+  <!-- Support & Complaint Modal (Connected to MaxPlay Admin) -->
+  <div class="modal-backdrop" id="support-modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+    <div class="modal-box support-modal-box">
+      <button class="modal-close" aria-label="Close modal">&times;</button>
+      
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(181, 23, 255, 0.15); border: 1px solid rgba(181, 23, 255, 0.35); display: flex; align-items: center; justify-content: center; color: #B517FF;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 id="support-modal-title" style="font-size: 1.4rem; font-weight: 800; color: #FFF; margin: 0;">Support & Complaint Desk</h3>
+          <p style="font-size: 0.85rem; color: #9FA4BC; margin: 0;">Direct ticket routed to MaxPlay Admin Moderation Team</p>
+        </div>
+      </div>
+
+      <form id="support-complaint-form">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="support-form-group">
+            <label class="support-label">Your Name</label>
+            <input type="text" id="sup-name" class="support-input" placeholder="e.g. John Doe" required>
+          </div>
+          <div class="support-form-group">
+            <label class="support-label">Contact Email (Optional)</label>
+            <input type="email" id="sup-email" class="support-input" placeholder="your@email.com">
+          </div>
+        </div>
+
+        <div class="support-form-group">
+          <label class="support-label">Complaint / Ticket Category</label>
+          <div class="category-chips-grid" id="category-chips">
+            <div class="category-chip selected" data-cat="playback" data-label="🎬 Video Playback">
+              <span>🎬</span> Playback Issue
+            </div>
+            <div class="category-chip" data-cat="subtitle" data-label="💬 Subtitles & Audio">
+              <span>💬</span> Audio / Dub Issue
+            </div>
+            <div class="category-chip" data-cat="download" data-label="📥 Offline Downloads">
+              <span>📥</span> Download Glitch
+            </div>
+            <div class="category-chip" data-cat="bug" data-label="🐛 Bug / App Glitch">
+              <span>🐛</span> App Bug / Error
+            </div>
+            <div class="category-chip" data-cat="feature" data-label="💡 Feature Suggestion">
+              <span>💡</span> Feature Request
+            </div>
+            <div class="category-chip" data-cat="custom" data-label="📝 Other / Custom Reason">
+              <span>📝</span> General Complaint
+            </div>
+          </div>
+        </div>
+
+        <div class="support-form-group">
+          <label class="support-label">Content Title / Subject</label>
+          <input type="text" id="sup-topic" class="support-input" placeholder="e.g. Attack on Titan Season 1 / Video buffering" required>
+        </div>
+
+        <div class="support-form-group">
+          <label class="support-label">Detailed Description</label>
+          <textarea id="sup-details" class="support-textarea" rows="4" placeholder="Explain what went wrong or what you need assistance with..." required></textarea>
+        </div>
+
+        <button type="submit" id="sup-submit-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1rem;">
+          <span>Submit Complaint to Admin</span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+
+        <p id="sup-status-msg" style="display: none; margin-top: 1rem; font-size: 0.9rem; font-weight: 600; text-align: center;"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Download In-Progress Modal (Zero Page Redirect) -->
+  <div class="modal-backdrop" id="download-progress-modal" role="dialog" aria-modal="true" aria-labelledby="dl-modal-title">
+    <div class="download-progress-box">
+      <button class="modal-close" aria-label="Close modal">&times;</button>
+      <div class="dl-anim-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </div>
+      <h3 id="dl-modal-title" style="font-size: 1.45rem; font-weight: 800; color: #FFF; margin-bottom: 0.5rem;">Downloading MaxPlay v2.6.0</h3>
+      <p style="font-size: 0.9rem; color: #9FA4BC; line-height: 1.6;">
+        Your APK download is executing seamlessly in the background. Please monitor your browser's download manager or Android notification panel.
+      </p>
+
+      <div class="dl-progress-bar-bg">
+        <div class="dl-progress-bar-fill" id="dl-progress-bar"></div>
+      </div>
+      <span id="dl-status-text" style="font-size: 0.8rem; font-weight: 700; color: #B517FF; letter-spacing: 0.05em; text-transform: uppercase;">Connecting to secure mirror...</span>
+
+      <div style="margin-top: 1.8rem; display: flex; flex-direction: column; gap: 0.8rem; align-items: center; width: 100%;">
+        <button type="button" class="btn btn-secondary js-modal-dismiss" style="width: 100%; justify-content: center; padding: 0.75rem;">
+          <span>Done</span>
+        </button>
+        <p style="font-size: 0.8rem; color: #626782;">
+          Didn't start automatically? <a href="https://www.mediafire.com/file/lcd98exxoirevkv/MaxPlay(v2.6.0).apk?dkey=t3gw034xfng&r=1314" target="_blank" rel="noopener noreferrer" style="color: #00F2FE; text-decoration: underline;">Click here for direct link</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
