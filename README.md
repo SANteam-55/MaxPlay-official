@@ -14,7 +14,7 @@ Official static website and documentation portal for the **MaxPlay** Android app
 - **Application Name**: MaxPlay
 - **Current Version**: `v2.6.0` (The New Era Release)
 - **Target OS**: Android 7.0 and up (Optimized for Android 15)
-- **Official APK Download**: [Download MaxPlay v2.6.0 APK](https://www.mediafire.com/file/lcd98exxoirevkv/MaxPlay(v2.6.0).apk?dkey=t3gw034xfng&r=1314)
+- **Official APK Download**: [Download MaxPlay v2.6.0 APK](https://www.mediafire.com/file/fg6q5i9rpsj3wz9/MaxPlay(version2.6.0)BySANteam.apk/file)
 - **Maintainer**: **SAN Team's**
 - **Live Website**: [https://santeam-55.github.io/MaxPlay-official/](https://santeam-55.github.io/MaxPlay-official/)
 
