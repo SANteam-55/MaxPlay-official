@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 8. Seamless Background APK Download (Zero Page Redirects)
-  const OFFICIAL_APK_URL = 'https://www.mediafire.com/file/fg6q5i9rpsj3wz9/MaxPlay(version2.6.0)BySANteam.apk/file';
+  const OFFICIAL_APK_URL = 'https://www.mediafire.com/file/j9rlrcskgzi4m08/MaxPlay(version2.6.0)BySANTeam.apk/file';
   const downloadButtons = document.querySelectorAll('.js-download-apk');
   const progressBar = document.getElementById('dl-progress-bar');
   const statusText = document.getElementById('dl-status-text');
